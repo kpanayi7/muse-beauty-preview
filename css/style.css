@@ -144,8 +144,10 @@ html.amp-motion .steps > :not(.is-lit) { opacity: 0.45; }
 .about-copy h2 { margin-bottom: 18px; }
 .sign { font-family: var(--script); font-size: 3.4rem; line-height: 1; color: var(--mocha); margin-top: 16px !important; }
 
-/* gallery (placeholders until her photos are supplied) */
-.gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+/* gallery: a swipe/drag row (motion kit `gallery`); placeholders until her photos are supplied.
+   Three tiles with the fourth peeking on desktop, one and a bit on phones. */
+.gallery { --gallery-gap: 16px; --gallery-item: calc((100% - 32px) / 3.25); }
+.gallery + .amp-gallery-nav { justify-content: center; color: var(--mocha); margin-top: 22px; }
 .g-tile { aspect-ratio: 1; border-radius: 14px; background: linear-gradient(150deg, #FBF4F0, var(--greige)); display: flex; align-items: flex-end; padding: 16px; }
 .g-tile span { font-size: 0.74rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--cocoa); background: rgba(255, 253, 251, 0.85); padding: 6px 12px; border-radius: 999px; }
 .gallery-link { margin-top: 34px; }
@@ -199,7 +201,7 @@ html.amp-motion .steps > :not(.is-lit) { opacity: 0.45; }
   .menu-grid, .extras, .steps, .about-in, .visit-in { grid-template-columns: 1fr; }
   .about-in { gap: 40px; } .about-photo { max-width: 420px; }
   .visit-in { gap: 36px; }
-  .gallery { grid-template-columns: repeat(2, 1fr); }
+  .gallery { --gallery-item: 74%; }
   .section { padding-block: 76px; }
   .book-bar { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(248, 243, 238, 0.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--line); }
   .book-bar .btn { width: 100%; }
@@ -236,6 +238,9 @@ html.amp-motion .steps > :not(.is-lit) { opacity: 0.45; }
 .legal h1 { margin: 8px 0 6px; }
 .legal h2 { font-size: 1.5rem; margin: 34px 0 8px; }
 .legal p + p { margin-top: 10px; }
+.legal ul { padding-left: 22px; margin-top: 10px; }
+.legal li + li { margin-top: 6px; }
+.legal p + ul, .legal ul + p { margin-top: 10px; }
 .legal .updated { font-size: 0.9rem; opacity: 0.75; }
 .legal a { color: var(--mocha); }
 .tbc { background: #FFE9A8; color: var(--ink); padding: 1px 6px; border-radius: 4px; font-size: 0.85em; font-weight: 500; }
