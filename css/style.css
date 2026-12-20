@@ -19,6 +19,7 @@
   --wash-a: rgba(211, 200, 192, 0.85);
   --wash-b: rgba(234, 205, 193, 0.55);
   --motion-ring: rgba(91, 58, 44, 0.35);
+  --spotlight: rgba(180, 128, 110, 0.6);
 
   --script: "Allison", "Brush Script MT", cursive;
   --serif: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
@@ -62,6 +63,8 @@ h3 { font-size: 1.45rem; }
 .btn-line:hover { background: var(--cocoa); color: #fff; }
 .btn-sm { min-height: 40px; padding: 0 18px; font-size: 0.85rem; }
 .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+/* room for the magnet button to lean (up to 12px) without touching its neighbour; mouse only */
+@media (hover: hover) and (pointer: fine) { .cta-row { column-gap: 20px; } }
 .text-link { display: inline-flex; gap: 8px; margin-top: 18px; color: var(--mocha); font-weight: 500; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
 
 /* header */
@@ -158,7 +161,7 @@ html.amp-motion .steps > :not(.is-lit) { opacity: 0.45; }
 .faq summary { list-style: none; cursor: pointer; padding: 22px 44px 22px 0; position: relative; font-family: var(--serif); font-size: 1.32rem; font-weight: 600; color: var(--ink); }
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary::after { content: ""; position: absolute; right: 6px; top: 50%; width: 12px; height: 12px; border-right: 1.5px solid var(--mocha); border-bottom: 1.5px solid var(--mocha); transform: translateY(-70%) rotate(45deg); transition: transform 0.3s ease; }
-.faq details[open] summary::after { transform: translateY(-30%) rotate(225deg); }
+.faq details[open]:not(.amp-acc-closing) summary::after { transform: translateY(-30%) rotate(225deg); }
 .faq details > p, .faq details > ul { padding: 0 0 22px; }
 .faq ul { padding-left: 20px !important; }
 .faq li + li { margin-top: 6px; }

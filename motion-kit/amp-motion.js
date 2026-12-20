@@ -1,8 +1,12 @@
-/*! AMP motion kit v1.2.0 · AMP London Group
+/*! AMP motion kit v1.4.0 · AMP London Group
     Needs GSAP 3.15 core (SplitText and DrawSVGPlugin optional), loaded before this file.
-    Labels: data-motion="rise|lines|letters|draw|unveil|count|wash|steps|nudge|sequence|gallery",
+    Labels: data-motion="rise|lines|letters|focus|draw|unveil|count|wash|steps|nudge|sequence|gallery",
     data-motion-stagger, data-motion-step, data-motion-gap, data-motion-delay, data-from,
     data-draw-to, and data-motion-header on the site header.
+    Mouse-only extras (fine pointer, motion allowed): data-motion-magnet on a button,
+    data-motion-spotlight on a row of cards. They only run while the mouse moves.
+    Tap extras (every device, motion allowed): data-motion-menu on a phone menu panel,
+    data-motion-accordion on <details> rows. They only run for a moment after a tap.
     Idle cost is zero by design: triggers use IntersectionObserver (no scroll polling),
     nothing loops, and GSAP's ticker sleeps once the entrances have played.
     GSAP: standard "no charge" licence, https://gsap.com/standard-license */
@@ -11,7 +15,7 @@
 
   var root = document.documentElement;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var api = (window.AMPMotion = { version: '1.2.0', ready: false, init: init, refresh: function () {} });
+  var api = (window.AMPMotion = { version: '1.4.0', ready: false, init: init, refresh: function () {} });
 
   function all(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
   function kids(el) { return Array.prototype.slice.call(el.children); }
@@ -131,22 +135,34 @@
     });
   }
 
+  // Split el for an entrance while keeping it readable. The split pieces are hidden from
+  // screen readers and a plain copy is read instead, placed INSIDE el (visually hidden), so a
+  // heading stays a named heading and sibling selectors like "h2 + p" are untouched.
+  // An aria-label is not enough: it is ignored on a <p> or <span>, and split letters read
+  // one by one. restore() undoes the split, which also drops the copy.
+  function splitReadable(el, opts) {
+    var clone = el.cloneNode(true);
+    all('br', clone).forEach(function (br) { br.parentNode.replaceChild(document.createTextNode(' '), br); });
+    var text = clone.textContent.replace(/\s+/g, ' ').trim();
+    opts.aria = 'none';
+    var split = SplitText.create(el, opts);
+    split.words.forEach(function (w) { w.setAttribute('aria-hidden', 'true'); });
+    var copy = document.createElement('span');
+    copy.className = 'amp-sr';
+    copy.textContent = text;
+    el.appendChild(copy);
+    return { split: split, restore: function () { split.revert(); if (copy.parentNode) copy.parentNode.removeChild(copy); } };
+  }
+
   // ---------- letters (a wordmark or short name, letter by letter) ----------
   // The whole word set takes under ~1.1s however long the name is. The split is
   // undone afterwards, so the finished element is the site's own markup again.
   function letters() {
     all('[data-motion="letters"]').forEach(function (el) {
       if (!window.SplitText) { done(el, 'opacity'); return; }
-      // words keep each word on one line; chars are what animate. While split, the
-      // letters are hidden from screen readers and a plain copy is read instead (an
-      // aria-label on a <p> or <span> is ignored, and split letters read one by one).
-      var split = SplitText.create(el, { type: 'words,chars', wordsClass: 'amp-word', charsClass: 'amp-char', aria: 'hidden' });
-      var chars = split.chars;
-      var copy = document.createElement('span');
-      copy.className = 'amp-sr';
-      copy.textContent = el.textContent;
-      el.parentNode.insertBefore(copy, el.nextSibling);
-      var restore = function () { split.revert(); if (copy.parentNode) copy.parentNode.removeChild(copy); };
+      // words keep each word on one line; chars are what animate.
+      var sr = splitReadable(el, { type: 'words,chars', wordsClass: 'amp-word', charsClass: 'amp-char' });
+      var chars = sr.split.chars, restore = sr.restore;
       if (!chars.length) { restore(); done(el, 'opacity'); return; }
       gsap.set(chars, { opacity: 0, yPercent: 45 });
       gsap.set(el, { opacity: 1 });
@@ -154,6 +170,29 @@
         var each = Math.min(0.045, 0.55 / Math.max(chars.length - 1, 1));
         gsap.to(chars, {
           opacity: 1, yPercent: 0, duration: 0.55, ease: 'power3.out', stagger: each,
+          delay: num(el, 'data-motion-delay', 0),
+          onComplete: function () { restore(); done(el, 'opacity'); }
+        });
+      });
+    });
+  }
+
+  // ---------- focus (a heading comes into focus word by word) ----------
+  // Each word starts soft and faint and sharpens in turn. Like letters, the split is
+  // undone afterwards and screen readers read a plain copy while it is split.
+  // The blur is a filter, so keep it to short headings (a few words), not paragraphs.
+  function focus() {
+    all('[data-motion="focus"]').forEach(function (el) {
+      if (!window.SplitText) { done(el, 'opacity'); return; }
+      var sr = splitReadable(el, { type: 'words', wordsClass: 'amp-word' });
+      var words = sr.split.words, restore = sr.restore;
+      if (!words.length) { restore(); done(el, 'opacity'); return; }
+      gsap.set(words, { opacity: 0, filter: 'blur(8px)', yPercent: 25 });
+      gsap.set(el, { opacity: 1 });
+      trigger(el, 0.92, function () {
+        gsap.to(words, {
+          opacity: 1, filter: 'blur(0px)', yPercent: 0, duration: 0.9, ease: 'power2.out',
+          stagger: Math.min(0.09, 0.6 / Math.max(words.length - 1, 1)),
           delay: num(el, 'data-motion-delay', 0),
           onComplete: function () { restore(); done(el, 'opacity'); }
         });
@@ -413,6 +452,193 @@
     });
   }
 
+  // ---------- mouse-only extras: magnet and spotlight ----------
+  // Only for a real mouse (fine pointer that can hover) and only when motion is allowed.
+  // Nothing runs until the mouse moves over the element, and nothing runs after it stops.
+  var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  // Read live, so turning on "reduce motion" with the page open stops both at once.
+  var reduceNow = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+
+  // magnet: <a data-motion-magnet> (optional value = pull, 0.1–0.6, default 0.3).
+  // The button leans toward the mouse, at most 12px, and springs back when it leaves.
+  // It owns the CSS `translate` property (separate from `transform`), so a hover lift written
+  // with `transform` and the nudge ring still work. While the button's own entrance is still
+  // playing it stays put: GSAP folds `translate` into the entrance's transform until then.
+  function magnets() {
+    all('[data-motion-magnet]').forEach(function (el) {
+      if (el._ampMagnet) return;
+      el._ampMagnet = true;
+      var pull = Math.min(0.6, Math.max(0.1, num(el, 'data-motion-magnet', 0.3)));
+      var cap = 12;
+      el.classList.add('amp-magnet');
+      // translate does nothing on an inline box
+      if (getComputedStyle(el).display === 'inline') el.style.display = 'inline-block';
+      var m = el.getAttribute('data-motion');
+      var parent = el.parentElement;
+      var entrance = el.hasAttribute('data-motion-step') || (m && !/^(nudge|wash|steps)$/.test(m)) ||
+        !!(parent && parent.hasAttribute('data-motion-stagger'));
+      el.addEventListener('pointermove', function (e) {
+        if (e.pointerType !== 'mouse' || reduceNow.matches) return;
+        if (entrance && !el.classList.contains('is-in')) return;
+        var r = el.getBoundingClientRect();
+        var dx = (e.clientX - (r.left + r.width / 2)) * pull;
+        var dy = (e.clientY - (r.top + r.height / 2)) * pull;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        if (d > cap) { dx *= cap / d; dy *= cap / d; }
+        gsap.to(el, { '--amp-mx': dx + 'px', '--amp-my': dy + 'px', duration: 0.35, ease: 'power3.out', overwrite: 'auto' });
+      });
+      el.addEventListener('pointerleave', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        gsap.to(el, { '--amp-mx': '0px', '--amp-my': '0px', duration: 0.7, ease: 'elastic.out(1, 0.45)', overwrite: 'auto' });
+      });
+    });
+  }
+
+  // spotlight: <div data-motion-spotlight> around a row of cards. A soft light follows the
+  // mouse and lights up the edges of the cards near it. Each card gets .amp-spot and its
+  // ::before draws the light (a static card is made position: relative for it). The host
+  // gets .amp-spot-on while the mouse is over it; while it is, a scroll repaints the light
+  // so it stays under a still mouse. Nothing is listening once the mouse has left.
+  // Colour --spotlight (default a soft grey), size --spotlight-size (default 260px).
+  function spotlights() {
+    all('[data-motion-spotlight]').forEach(function (host) {
+      if (host._ampSpot) return;
+      host._ampSpot = true;
+      var cards = kids(host);
+      cards.forEach(function (c) {
+        c.classList.add('amp-spot');
+        if (getComputedStyle(c).position === 'static') c.style.position = 'relative';
+      });
+      var frame = 0, x = 0, y = 0;
+      var paint = function () {
+        frame = 0;
+        // a scroll can carry the row away from a still mouse without a pointerleave
+        var hr = host.getBoundingClientRect();
+        if (x < hr.left || x > hr.right || y < hr.top || y > hr.bottom) { off(); return; }
+        cards.forEach(function (c) {
+          var r = c.getBoundingClientRect();
+          c.style.setProperty('--amp-sx', (x - r.left) + 'px');
+          c.style.setProperty('--amp-sy', (y - r.top) + 'px');
+        });
+      };
+      var on = false;
+      var schedule = function () { if (!frame) frame = requestAnimationFrame(paint); };
+      var off = function () {
+        if (!on) return;
+        on = false;
+        host.classList.remove('amp-spot-on');
+        window.removeEventListener('scroll', schedule, true);
+        if (frame) { cancelAnimationFrame(frame); frame = 0; }
+      };
+      host.addEventListener('pointermove', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        if (reduceNow.matches) { off(); return; }
+        x = e.clientX; y = e.clientY;
+        if (!on) {
+          on = true;
+          host.classList.add('amp-spot-on');
+          window.addEventListener('scroll', schedule, { passive: true, capture: true });
+        }
+        schedule();
+      });
+      host.addEventListener('pointerleave', off);
+    });
+  }
+
+  // ---------- tap extras: menu and accordion (phones, tablets and mouse alike) ----------
+  // Both answer a tap and then stop; nothing runs between taps.
+
+  // menu: <nav data-motion-menu> on a phone menu panel. The site's own script still opens
+  // and closes it by adding a class (default is-open; name a different one as the value).
+  // When the class arrives, the panel drops in and its links arrive one after another.
+  // Closing stays instant: the visitor is on their way somewhere.
+  function menus() {
+    all('[data-motion-menu]').forEach(function (nav) {
+      if (nav._ampMenu || !window.MutationObserver) return;
+      nav._ampMenu = true;
+      var cls = nav.getAttribute('data-motion-menu') || 'is-open';
+      var was = nav.classList.contains(cls);
+      var tl = null;
+      var clear = function () {
+        if (tl) { tl.kill(); tl = null; }
+        gsap.set([nav].concat(kids(nav)), { clearProps: 'opacity,transform' });
+      };
+      new MutationObserver(function () {
+        var now = nav.classList.contains(cls);
+        if (now === was) return;
+        was = now;
+        clear();
+        if (!now || reduceNow.matches) return;
+        var links = kids(nav);
+        tl = gsap.timeline({ onComplete: clear });
+        tl.fromTo(nav, { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.28, ease: 'power2.out' })
+          .fromTo(links, { opacity: 0, y: 10 }, {
+            opacity: 1, y: 0, duration: 0.4, ease: 'power3.out',
+            stagger: Math.min(0.05, 0.3 / Math.max(links.length, 1))
+          }, 0.06);
+      }).observe(nav, { attributes: true, attributeFilter: ['class'] });
+    });
+  }
+
+  // accordion: data-motion-accordion on a <details>, or on a box of them (an FAQ).
+  // Answers glide open and shut instead of jumping, and the rows below move smoothly.
+  // It is still the browser's own <details>: keyboard, screen readers and find-in-page
+  // work as normal. Rows with a name="" (open-one-at-a-time groups) are left native.
+  // This is the kit's one height animation: layout changes for ~0.4s, and only on a tap.
+  function accordions() {
+    all('[data-motion-accordion]').forEach(function (host) {
+      var rows = host.tagName === 'DETAILS' ? [host] : all('details', host);
+      rows.forEach(function (d) {
+        if (d._ampAcc || d.hasAttribute('name')) return;
+        var summary = kids(d).filter(function (c) { return c.tagName === 'SUMMARY'; })[0];
+        if (!summary) return;
+        d._ampAcc = true;
+        var tween = null, fade = null, want = d.open;
+        var body = function () { return kids(d).filter(function (c) { return c !== summary; }); };
+        var finish = function () {
+          tween = fade = null;
+          d.classList.remove('amp-acc-moving', 'amp-acc-closing');
+          gsap.set(d, { clearProps: 'height' });
+          gsap.set(body(), { clearProps: 'opacity,transform' });
+        };
+        summary.addEventListener('click', function (e) {
+          if (reduceNow.matches) return;
+          e.preventDefault();
+          want = tween ? !want : !d.open;
+          var wasShut = !d.open;
+          var from = d.offsetHeight;
+          // only this row's own tweens: a nested <details> keeps its own animation
+          if (tween) tween.kill();
+          if (fade) fade.kill();
+          // measure the real end height natively, in the same frame (no paint in between),
+          // so summary margins, padding and borders are all counted
+          d.classList.remove('amp-acc-moving', 'amp-acc-closing');
+          d.style.height = '';
+          d.open = want;
+          var to = d.offsetHeight;
+          d.open = true;
+          d.classList.add('amp-acc-moving');
+          // a site's open/closed indicator can turn as the close starts:
+          // style it with details[open]:not(.amp-acc-closing)
+          if (!want) d.classList.add('amp-acc-closing');
+          d.style.height = from + 'px';
+          if (want) {
+            fade = wasShut
+              ? gsap.fromTo(body(), { opacity: 0, y: -6 }, { opacity: 1, y: 0, duration: 0.35, delay: 0.05, ease: 'power2.out' })
+              : gsap.to(body(), { opacity: 1, y: 0, duration: 0.2 });
+            tween = gsap.fromTo(d, { height: from }, { height: to, duration: 0.42, ease: 'power3.out', onComplete: finish });
+          } else {
+            fade = gsap.to(body(), { opacity: 0, duration: 0.18 });
+            tween = gsap.fromTo(d, { height: from }, {
+              height: to, duration: 0.32, ease: 'power2.inOut',
+              onComplete: function () { d.open = false; finish(); }
+            });
+          }
+        });
+      });
+    });
+  }
+
   function init() {
     if (api.ready) return;
     header();
@@ -427,8 +653,10 @@
     if (plugins.length) gsap.registerPlugin.apply(gsap, plugins);
     root.classList.add('amp-motion');
     markSequences();
-    wash(); lines(); letters(); draw(); unveil(); rise(); count(); steps(); nudge(); galleryIn();
+    wash(); lines(); letters(); focus(); draw(); unveil(); rise(); count(); steps(); nudge(); galleryIn();
     sequences();
+    if (finePointer) { magnets(); spotlights(); }
+    menus(); accordions();
     pageEnd();
     api.ready = true;
   }
