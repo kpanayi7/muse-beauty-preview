@@ -1,4 +1,4 @@
-/*! AMP motion kit v1.4.0 · AMP London Group
+/*! AMP motion kit v1.4.1 · AMP London Group
    Start states apply ONLY under html.amp-motion (set by the head snippet, confirmed by
    amp-motion.js). No JS, reduced motion, or a kit that fails to load → everything is
    simply visible. Elements get .is-in when their entrance has finished. */
@@ -151,7 +151,7 @@ html.amp-motion [data-motion="steps"] > :not(.is-lit) { opacity: 0.42; }
   cursor: pointer;
   transition: opacity 0.2s ease;
 }
-.amp-gallery-btn:hover:not([aria-disabled="true"]) { background: rgba(127, 127, 127, 0.12); }
+@media (hover: hover) and (pointer: fine) { .amp-gallery-btn:hover:not([aria-disabled="true"]) { background: rgba(127, 127, 127, 0.12); } }
 .amp-gallery-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .amp-gallery-btn[aria-disabled="true"] { opacity: 0.35; cursor: default; }
 

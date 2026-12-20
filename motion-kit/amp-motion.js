@@ -1,4 +1,4 @@
-/*! AMP motion kit v1.4.0 · AMP London Group
+/*! AMP motion kit v1.4.1 · AMP London Group
     Needs GSAP 3.15 core (SplitText and DrawSVGPlugin optional), loaded before this file.
     Labels: data-motion="rise|lines|letters|focus|draw|unveil|count|wash|steps|nudge|sequence|gallery",
     data-motion-stagger, data-motion-step, data-motion-gap, data-motion-delay, data-from,
@@ -15,7 +15,7 @@
 
   var root = document.documentElement;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var api = (window.AMPMotion = { version: '1.4.0', ready: false, init: init, refresh: function () {} });
+  var api = (window.AMPMotion = { version: '1.4.1', ready: false, init: init, refresh: function () {} });
 
   function all(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
   function kids(el) { return Array.prototype.slice.call(el.children); }
