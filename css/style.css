@@ -319,3 +319,14 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
   .hero-in { gap: 32px; }
   .extra { padding: 24px 22px; }
 }
+/* before & after: Ileana's own photos, one pair per tile (21 Dec 2026) */
+.gallery { --gallery-item: calc((100% - 32px) / 2.3); }
+.g-tile { aspect-ratio: auto; display: block; padding: 0; background: none; margin: 0; }
+.ba { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; border-radius: 14px; overflow: hidden; }
+.ba-half { position: relative; }
+.ba-half img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; }
+.ba-tag { position: absolute; left: 10px; bottom: 10px; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--cocoa); background: rgba(255, 253, 251, 0.88); padding: 5px 10px; border-radius: 999px; }
+.g-tile figcaption { margin-top: 12px; font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--cocoa); }
+@media (max-width: 960px) { .gallery { --gallery-item: 88%; } }
+/* header: her real MB monogram instead of the typed letters */
+img.mono { display: block; height: 34px; width: auto; }

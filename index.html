@@ -45,11 +45,11 @@
 }
 </script>
 <script>!function(d){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('amp-motion');setTimeout(function(){if(!(window.AMPMotion&&AMPMotion.ready)){d.classList.remove('amp-motion');d.setAttribute('data-amp-gaveup','')}},3000)}(document.documentElement)</script>
-<link rel="stylesheet" href="motion-kit/amp-motion.css">
+<link rel="stylesheet" href="motion-kit/amp-motion.css?v=6a983500">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Allison&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=96760e9b">
 </head>
 <body>
 
@@ -58,7 +58,7 @@
 <header class="site-header" data-motion-header>
   <div class="wrap header-in">
     <a class="brand" href="#top" aria-label="Muse Beauty, home">
-      <span class="mono" aria-hidden="true">MB</span>
+      <img class="mono" src="assets/logo-mb.png" alt="" width="211" height="132">
       <span class="brand-name">Muse Beauty</span>
     </a>
     <nav class="nav" id="nav" aria-label="Main" data-motion-menu>
@@ -234,12 +234,55 @@
       <h2 data-motion="focus">Before &amp; after</h2>
     </div>
     <div class="gallery" data-motion="gallery" aria-label="Before and after photos">
-      <figure class="g-tile"><span>Lash lift</span></figure>
-      <figure class="g-tile"><span>Brow lamination</span></figure>
-      <figure class="g-tile"><span>Korean lash lift</span></figure>
-      <figure class="g-tile"><span>Brow wax &amp; tint</span></figure>
-      <figure class="g-tile"><span>Lash lift &amp; tint</span></figure>
-      <figure class="g-tile"><span>Full brows</span></figure>
+      <figure class="g-tile">
+        <div class="ba">
+          <div class="ba-half"><img src="assets/work/lash-lift-1-before.webp" alt="Before the Korean lash lift and tint" width="600" height="800" loading="lazy" decoding="async"><span class="ba-tag" aria-hidden="true">Before</span></div>
+          <div class="ba-half"><img src="assets/work/lash-lift-1-after.webp" alt="After the Korean lash lift and tint" width="600" height="800" loading="lazy" decoding="async"><span class="ba-tag" aria-hidden="true">After</span></div>
+        </div>
+        <figcaption>Korean lash lift &amp; tint</figcaption>
+      </figure>
+      <figure class="g-tile">
+        <div class="ba">
+          <div class="ba-half"><img src="assets/work/lash-lift-2-before.webp" alt="Before the classic lash lift and tint" width="600" height="800" loading="lazy" decoding="async"><span class="ba-tag" aria-hidden="true">Before</span></div>
+          <div class="ba-half"><img src="assets/work/lash-lift-2-after.webp" alt="After the classic lash lift and tint" width="600" height="800" loading="lazy" decoding="async"><span class="ba-tag" aria-hidden="true">After</span></div>
+        </div>
+        <figcaption>Classic lash lift &amp; tint</figcaption>
+      </figure>
+      <figure class="g-tile">
+        <div class="ba">
+          <div class="ba-half"><img src="assets/work/lift-lamination-before.webp" alt="Before the brow lamination" width="600" height="800" loading="lazy" decoding="async"><span class="ba-tag" aria-hidden="true">Before</span></div>
+          <div class="ba-half"><img src="assets/work/lift-lamination-after.webp" alt="After the brow lamination" width="600" height="800" loading="lazy" decoding="async"><span class="ba-tag" aria-hidden="true">After</span></div>
+        </div>
+        <figcaption>Brow lamination</figcaption>
+      </figure>
+      <figure class="g-tile">
+        <div class="ba">
+          <div class="ba-half"><img src="assets/work/lift-tint-before.webp" alt="Before the lash lift and brow tint" width="600" height="800" loading="lazy" decoding="async"><span class="ba-tag" aria-hidden="true">Before</span></div>
+          <div class="ba-half"><img src="assets/work/lift-tint-after.webp" alt="After the lash lift and brow tint" width="600" height="800" loading="lazy" decoding="async"><span class="ba-tag" aria-hidden="true">After</span></div>
+        </div>
+        <figcaption>Lash lift &amp; brow tint</figcaption>
+      </figure>
+      <figure class="g-tile">
+        <div class="ba">
+          <div class="ba-half"><img src="assets/work/brow-wax-tint-before.webp" alt="Before the brow wax" width="600" height="800" loading="lazy" decoding="async"><span class="ba-tag" aria-hidden="true">Before</span></div>
+          <div class="ba-half"><img src="assets/work/brow-wax-tint-after.webp" alt="After the brow wax" width="600" height="800" loading="lazy" decoding="async"><span class="ba-tag" aria-hidden="true">After</span></div>
+        </div>
+        <figcaption>Brow wax</figcaption>
+      </figure>
+      <figure class="g-tile">
+        <div class="ba">
+          <div class="ba-half"><img src="assets/work/brow-wax-1-before.webp" alt="Before the brow wax" width="600" height="800" loading="lazy" decoding="async"><span class="ba-tag" aria-hidden="true">Before</span></div>
+          <div class="ba-half"><img src="assets/work/brow-wax-1-after.webp" alt="After the brow wax" width="600" height="800" loading="lazy" decoding="async"><span class="ba-tag" aria-hidden="true">After</span></div>
+        </div>
+        <figcaption>Brow wax</figcaption>
+      </figure>
+      <figure class="g-tile">
+        <div class="ba">
+          <div class="ba-half"><img src="assets/work/brow-wax-2-before.webp" alt="Before the brow wax" width="600" height="800" loading="lazy" decoding="async"><span class="ba-tag" aria-hidden="true">Before</span></div>
+          <div class="ba-half"><img src="assets/work/brow-wax-2-after.webp" alt="After the brow wax" width="600" height="800" loading="lazy" decoding="async"><span class="ba-tag" aria-hidden="true">After</span></div>
+        </div>
+        <figcaption>Brow wax</figcaption>
+      </figure>
     </div>
     <p class="center gallery-link" data-motion="rise"><a class="btn btn-line" href="https://www.instagram.com/musebeauty_room_" target="_blank" rel="noopener">Follow @musebeauty_room_</a></p>
   </div>
@@ -374,10 +417,10 @@
   <a class="btn btn-dark" href="https://bookings.gettimely.com/musebeauty1/bb/book" target="_blank" rel="noopener">Book now</a>
 </div>
 
-<script defer src="motion-kit/vendor/gsap.min.js"></script>
-<script defer src="motion-kit/vendor/SplitText.min.js"></script>
-<script defer src="motion-kit/vendor/DrawSVGPlugin.min.js"></script>
-<script defer src="motion-kit/amp-motion.js"></script>
-<script defer src="js/main.js"></script>
+<script defer src="motion-kit/vendor/gsap.min.js?v=92bb9a96"></script>
+<script defer src="motion-kit/vendor/SplitText.min.js?v=419f7027"></script>
+<script defer src="motion-kit/vendor/DrawSVGPlugin.min.js?v=beb19529"></script>
+<script defer src="motion-kit/amp-motion.js?v=ada61593"></script>
+<script defer src="js/main.js?v=33c08b4d"></script>
 </body>
 </html>
