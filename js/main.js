@@ -12,19 +12,22 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
 })();
 
-// Quick-book bar (phones): shows once the hero's own Book button has scrolled away,
-// so the first screen never has two Book buttons. Without JS the bar simply shows.
+// Quick-book bar (phones): floats in once no main Book button (top of the page, Visit section) is on
+// screen, so there are never two to choose from. Without JS the bar simply shows.
 (function () {
   var bar = document.querySelector('.book-bar');
-  var cta = document.querySelector('.hero .cta-row');
-  if (!bar || !cta || !('IntersectionObserver' in window)) return;
+  var ctas = document.querySelectorAll('.hero .cta-row, #visit .cta-row');
+  if (!bar || !ctas.length || !('IntersectionObserver' in window)) return;
   document.documentElement.classList.add('bookbar-js');
   // the sticky header covers the top of the screen, so a CTA row hidden under it counts as gone
   var header = document.querySelector('.site-header');
   var top = header ? header.offsetHeight : 0;
-  new IntersectionObserver(function (entries) {
-    bar.classList.toggle('is-shown', !entries[0].isIntersecting);
-  }, { rootMargin: '-' + top + 'px 0px 0px 0px' }).observe(cta);
+  var seen = new Set();
+  var watcher = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); });
+    bar.classList.toggle('is-shown', seen.size === 0);
+  }, { rootMargin: '-' + top + 'px 0px 0px 0px' });
+  ctas.forEach(function (c) { watcher.observe(c); });
 })();
 
 // Phone menu: a tap outside the open menu (on the dimmed page) only closes it.
